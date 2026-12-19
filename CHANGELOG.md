@@ -1,0 +1,17 @@
+# Changelog
+
+Every change a user of the crate would notice, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- `Promise<T, E>`: a call's handle read each frame, its future run on a runtime (PROM-1).
+- Retry per call: reads retry transient errors with backoff, commands run once, a person's Retry (PROM-2).
+- Dropping a handle cancels its work; a full runtime refuses at once (PROM-3).
+- `Follow<T>`: a stream drained into a bounded queue, gaps counted (PROM-4).
+- Progress of a call: done, total, unit and step (PROM-5).
+- Backends: tokio, the web (wasm32) and a manual one for tests (PROM-6).
+- A logweaver span per call; retries, slow calls and blocking polls flagged (PROM-7).
+- An answer asks egui for a frame of the viewport that made the call (PROM-8).

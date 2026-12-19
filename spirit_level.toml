@@ -1,0 +1,12 @@
+# spirit_level configuration: https://github.com/romixlab/spirit_level (book: configuration)
+extends = "small"
+
+# Override a lint: a level and/or parameters, always with a reason, optionally an expiry.
+# [lints.crate-lines]
+# level = "deny"
+# reason = "why"
+# expires = "2027-06-30"
+
+[lints.no-sys-crates]
+allow = ["wasm-bindgen-shared"]
+reason = "the web backend spawns on wasm-bindgen-futures; wasm-bindgen-shared declares `links` but builds no C (AGENTS.md, dependencies)"

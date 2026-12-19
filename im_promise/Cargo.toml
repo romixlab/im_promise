@@ -1,0 +1,55 @@
+[package]
+name = "im_promise"
+description = "Async calls for immediate mode UIs: a handle read each frame, the work on a runtime, the answer wakes a frame"
+readme = "README.md"
+keywords = ["egui", "async", "promise", "immediate-mode", "ui"]
+categories = ["asynchronous", "gui"]
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+# The tokio backend: `Runtime::tokio` runs calls on a tokio runtime's handle
+tokio = ["dep:tokio"]
+# `Wake::egui`: an answer asks egui for a frame of the viewport that made the call
+egui = ["dep:egui"]
+# A logweaver span per call, instants for retries, slow calls and blocking polls
+logweaver = ["dep:logweaver_marks"]
+# `Runtime::manual`: a runtime the test steps by hand, with its own clock
+test-support = []
+
+[dependencies]
+egui = { workspace = true, optional = true }
+futures-core = { workspace = true }
+logweaver_marks = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["rt", "time"] }
+web-time = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-timers = { workspace = true }
+wasm-bindgen-futures = { workspace = true }
+
+[dev-dependencies]
+egui = { workspace = true }
+im_promise = { workspace = true, features = [
+  "egui",
+  "logweaver",
+  "test-support",
+  "tokio",
+] }
+logweaver_marks = { workspace = true, features = ["fakes"] }
+tokio = { workspace = true, features = [
+  "rt",
+  "rt-multi-thread",
+  "time",
+  "macros",
+  "sync",
+  "test-util",
+] }
+
+[lints]
+workspace = true
