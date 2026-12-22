@@ -1,4 +1,5 @@
-//! The integration tests: promises and follows on the manual runtime, the tokio backend, the egui wake.
+//! The integration tests: promises and follows on the manual runtime, the tokio backend, the egui wake, statuses
+//! walked and drawn.
 
 mod calls;
 mod egui_wake;
@@ -6,6 +7,8 @@ mod follow;
 mod marks;
 mod on_tokio;
 mod retry;
+mod status;
+mod status_ui;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};

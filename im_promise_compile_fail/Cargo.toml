@@ -1,0 +1,18 @@
+[package]
+name = "im_promise_compile_fail"
+description = "Compile-fail cases of im_promise's derive macro: the structs it refuses, with the errors it gives"
+readme = "README.md"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dev-dependencies]
+im_promise = { workspace = true, features = ["derive"] }
+trybuild = { workspace = true }
+
+[lints]
+workspace = true

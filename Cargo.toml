@@ -8,7 +8,7 @@ rust-version = "1.88"
 
 [workspace]
 resolver = "3"
-members = ["im_promise"]
+members = ["im_promise", "im_promise_compile_fail", "im_promise_derive"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -47,11 +47,25 @@ unnecessary_safety_doc = "warn"              # a # Safety section on a safe func
 
 [workspace.dependencies]
 im_promise = { path = "im_promise", default-features = false }
+im_promise_derive = { path = "im_promise_derive", version = "0.1.0", default-features = false }
 
 egui = { version = "0.36", default-features = false }
+egui_kittest = { version = "0.36", default-features = false }
 futures-core = { version = "0.3", default-features = false }
 logweaver_marks = { git = "https://github.com/romixlab/logweaver", default-features = false }
+proc-macro2 = { version = "1", default-features = false, features = [
+  "proc-macro",
+] }
+quote = { version = "1", default-features = false, features = ["proc-macro"] }
+syn = { version = "3", default-features = false, features = [
+  "clone-impls",
+  "derive",
+  "parsing",
+  "printing",
+  "proc-macro",
+] }
 tokio = { version = "1.54", default-features = false }
+trybuild = { version = "1", default-features = false }
 web-time = { version = "1", default-features = false }
 
 # The web backend (wasm32 only)

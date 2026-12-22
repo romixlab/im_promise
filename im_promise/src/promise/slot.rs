@@ -7,6 +7,8 @@ use std::time::Duration;
 use super::Failure;
 use crate::cancel::Cancel;
 use crate::progress::Progress;
+use crate::runtime::Runtime;
+use crate::status::Run;
 use crate::wake::Target;
 
 /// Shared by a handle and its task: the answer, the try, the next try's time, progress, cancel.
@@ -15,6 +17,8 @@ pub(crate) struct Slot<T, E> {
     answer: Mutex<Option<Result<T, Failure<E>>>>,
     attempt: AtomicU8,
     next_try_at: Mutex<Option<Duration>>,
+    /// When the answer was written, on the runtime's clock.
+    ended: Mutex<Duration>,
     pub(crate) started: Duration,
     pub(crate) progress: Progress,
     pub(crate) cancel: Cancel,
@@ -33,6 +37,7 @@ impl<T, E> Slot<T, E> {
             answer: Mutex::new(None),
             attempt: AtomicU8::new(1),
             next_try_at: Mutex::new(None),
+            ended: Mutex::new(started),
             started,
             progress: Progress::new(wake),
             cancel: Cancel::default(),
@@ -49,6 +54,14 @@ impl<T, E> Slot<T, E> {
             return None;
         }
         lock(&self.answer).take()
+    }
+
+    /// How long an answered call took.
+    pub(crate) fn run(&self) -> Run {
+        Run {
+            took: lock(&self.ended).saturating_sub(self.started),
+            attempts: self.attempt(),
+        }
     }
 
     pub(crate) fn attempt(&self) -> u8 {
@@ -73,14 +86,16 @@ impl<T, E> Slot<T, E> {
 pub(crate) struct Answer<T, E> {
     slot: std::sync::Arc<Slot<T, E>>,
     wake: Target,
+    runtime: Runtime,
     sent: bool,
 }
 
 impl<T, E> Answer<T, E> {
-    pub(crate) fn new(slot: std::sync::Arc<Slot<T, E>>, wake: Target) -> Self {
+    pub(crate) fn new(slot: std::sync::Arc<Slot<T, E>>, wake: Target, runtime: Runtime) -> Self {
         Self {
             slot,
             wake,
+            runtime,
             sent: false,
         }
     }
@@ -96,6 +111,7 @@ impl<T, E> Answer<T, E> {
 
     fn write(&mut self, answer: Result<T, Failure<E>>) {
         self.sent = true;
+        *lock(&self.slot.ended) = self.runtime.now();
         *lock(&self.slot.answer) = Some(answer);
         self.slot.answered.store(true, Ordering::Release);
         self.wake.wake();

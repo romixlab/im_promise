@@ -15,3 +15,6 @@ Every change a user of the crate would notice, newest first. The format follows
 - Backends: tokio, the web (wasm32) and a manual one for tests (PROM-6).
 - A logweaver span per call; retries, slow calls and blocking polls flagged (PROM-7).
 - An answer asks egui for a frame of the viewport that made the call (PROM-8).
+- `Statuses`: a coloured square or a grid line per promise in egui, details on hover (PROM-9).
+- `#[derive(Statuses)]` shows every promise and follow of a struct at once (PROM-10).
+- `Display` for `Report` and `FollowEnd`; `FollowEnd` is an `Error` (PROM-9).

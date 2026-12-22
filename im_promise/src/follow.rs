@@ -5,6 +5,7 @@ use std::pin::Pin;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::task::{Context, Poll};
+use std::time::Duration;
 
 use futures_core::Stream;
 
@@ -30,6 +31,18 @@ pub enum FollowEnd {
     Full(Full),
 }
 
+impl std::fmt::Display for FollowEnd {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Ended => f.write_str("the stream ended"),
+            Self::Lost => f.write_str("the stream stopped without its end"),
+            Self::Full(full) => full.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for FollowEnd {}
+
 /// A stream followed on a [`Runtime`]: each item wakes the UI, which takes what arrived without waiting.
 ///
 /// The queue keeps [`crate::Settings::follow_queue_max`] items; more are dropped and counted ([`Follow::gap`]), so a
@@ -47,6 +60,8 @@ struct Shared<T> {
     gap: AtomicU64,
     end: Mutex<Option<FollowEnd>>,
     cancel: Cancel,
+    /// On the runtime's clock.
+    started: Duration,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -111,6 +126,7 @@ impl<T> Shared<T> {
             gap: AtomicU64::new(0),
             end: Mutex::new(None),
             cancel: Cancel::default(),
+            started: runtime.now(),
         })
     }
 }
@@ -142,6 +158,21 @@ impl<T> Follow<T> {
     /// Why the stream gives no more items, once it does not; items queued before can still be taken.
     pub fn ended(&self) -> Option<FollowEnd> {
         *lock(&self.shared.end)
+    }
+
+    /// Since the stream was opened.
+    pub(crate) fn age(&self) -> Duration {
+        self.runtime.now().saturating_sub(self.shared.started)
+    }
+
+    /// Items waiting in the queue.
+    pub(crate) fn queued(&self) -> usize {
+        lock(&self.shared.queue).len()
+    }
+
+    /// The gap so far, left for [`Self::gap`] to tell.
+    pub(crate) fn missed(&self) -> u64 {
+        self.shared.gap.load(Ordering::Acquire)
     }
 }
 

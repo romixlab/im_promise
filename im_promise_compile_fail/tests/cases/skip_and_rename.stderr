@@ -1,0 +1,5 @@
+error: a skipped field has no name to change
+ --> tests/cases/skip_and_rename.rs:5:5
+  |
+5 |     #[status(skip, rename = "load")]
+  |     ^

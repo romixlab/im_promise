@@ -1,5 +1,6 @@
 //! How far a call is, told by its future and read by the UI.
 
+use std::fmt;
 use std::sync::{Arc, Mutex};
 
 use crate::wake::Target;
@@ -38,6 +39,47 @@ impl Report {
             reason = "a fraction for a bar, not a count"
         )]
         Some((self.done.min(total) as f32) / (total as f32))
+    }
+}
+
+/// `3 of 12, parsing`, `1.5 MB of 20 MB`: what is known of the count, then the step.
+impl fmt::Display for Report {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Some(unit) = self.unit {
+            unit.amount(f, self.done)?;
+            if let Some(total) = self.total {
+                f.write_str(" of ")?;
+                unit.amount(f, total)?;
+            }
+        }
+        match &self.step {
+            Some(step) if self.unit.is_some() => write!(f, ", {step}"),
+            Some(step) => f.write_str(step),
+            None => Ok(()),
+        }
+    }
+}
+
+impl Unit {
+    /// Writes `count` in this unit: things as they are, bytes in B, KB, MB or GB (1024 each).
+    fn amount(self, f: &mut fmt::Formatter<'_>, count: u64) -> fmt::Result {
+        const STEPS: [&str; 3] = ["KB", "MB", "GB"];
+        if self == Self::Items || count < 1024 {
+            write!(f, "{count}")?;
+            return match self {
+                Self::Items => Ok(()),
+                Self::Bytes => f.write_str(" B"),
+            };
+        }
+        #[expect(clippy::cast_precision_loss, reason = "a size to read, not a count")]
+        let mut value = count as f64 / 1024.0;
+        let mut step = 0;
+        while value >= 1024.0 && step + 1 < STEPS.len() {
+            value /= 1024.0;
+            step += 1;
+        }
+        let decimals = usize::from(value < 10.0);
+        write!(f, "{value:.decimals$} {}", STEPS[step])
     }
 }
 
@@ -120,6 +162,29 @@ mod tests {
         assert_eq!(report.fraction(), Some(0.75));
         report.done = 9;
         assert_eq!(report.fraction(), Some(1.0));
+    }
+
+    #[test]
+    fn a_report_reads_as_words() {
+        let mut report = Report {
+            done: 3,
+            total: Some(12),
+            unit: Some(Unit::Items),
+            step: Some("parsing".to_owned()),
+        };
+        assert_eq!(report.to_string(), "3 of 12, parsing");
+        report.unit = None;
+        assert_eq!(report.to_string(), "parsing");
+        report = Report {
+            done: 1_572_864,
+            total: Some(20 << 20),
+            unit: Some(Unit::Bytes),
+            step: None,
+        };
+        assert_eq!(report.to_string(), "1.5 MB of 20 MB");
+        report.total = None;
+        report.done = 5000 << 30;
+        assert_eq!(report.to_string(), "5000 GB");
     }
 
     #[test]

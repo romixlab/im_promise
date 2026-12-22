@@ -12,6 +12,8 @@
 //! - With the `logweaver` feature each call is a span (`promise`) with its name, kind, outcome and tries; retries,
 //!   slow calls and, in debug builds, polls that block are instants.
 //! - A stream is followed the same way ([`Follow`]), into a bounded queue.
+//! - [`Statuses`] tells where each promise and follow of a value is; with the `egui` feature it draws them as coloured
+//!   squares, with the `derive` feature a struct gets it from its fields.
 //!
 //! API clients hold a [`Runtime`], set once, and return promises from their methods:
 //!
@@ -43,7 +45,11 @@ mod promise;
 mod runtime;
 mod send;
 mod spec;
+mod status;
 mod wake;
+
+#[cfg(feature = "derive")]
+pub use im_promise_derive::Statuses;
 
 pub use follow::{Follow, FollowEnd};
 pub use progress::{Progress, Report, STEP_MAX, Unit};
@@ -53,4 +59,10 @@ pub use runtime::Manual;
 pub use runtime::{InFlight, Runtime, Settings};
 pub use send::MaybeSend;
 pub use spec::{Backoff, Kind, Spec, Transient};
+#[cfg(feature = "derive")]
+#[doc(hidden)]
+pub use status::derive_support;
+pub use status::{Path, Phase, Run, Status, Statuses};
+#[cfg(feature = "egui")]
+pub use status::{StatusColors, StatusStyle};
 pub use wake::Wake;

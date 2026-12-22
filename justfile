@@ -23,7 +23,7 @@ test-all:
 # spirit_level (its lints run rustfmt and clippy too), then the web build checked for wasm32
 lint:
     spl check
-    cargo clippy -p im_promise --target wasm32-unknown-unknown --features egui -- -D warnings
+    cargo clippy -p im_promise --target wasm32-unknown-unknown --features egui,derive -- -D warnings
 
 # A library: nothing to put on PATH, install is a build check in the deploy profile
 install:

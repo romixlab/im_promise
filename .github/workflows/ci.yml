@@ -58,4 +58,6 @@ jobs:
       - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
           tool: just@1.59.0,cargo-nextest@0.9.151
+      # the image snapshots draw with wgpu: mesa's software Vulkan driver
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
       - run: just test

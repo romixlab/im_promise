@@ -16,7 +16,7 @@ polls a future, so a slow call cannot stall a frame.
 
 ## Layout
 
-Cargo workspace, edition 2024, one shared version (`[workspace.package]`). One crate so far:
+Cargo workspace, edition 2024, one shared version (`[workspace.package]`).
 
 - `im_promise/src/promise/` — `Promise<T, E>`, `State`, `Waiting`, `Failure`, `Full` (`mod.rs`); the slot the
   runtime writes the answer into and the guard that answers `Lost` (`slot.rs`); the task: tries, timeout, backoff,
@@ -28,7 +28,12 @@ Cargo workspace, edition 2024, one shared version (`[workspace.package]`). One c
   (`on_tokio.rs`), web (`on_web.rs`, wasm32 only), manual (`manual.rs`, feature `test-support`).
 - `wake.rs` — `Wake`: egui (feature `egui`), a function, or none.
 - `marks.rs` — the logweaver callsites (feature `logweaver`), no-ops without it.
+- `status/` — `Statuses`, `Status`, `Phase`, `Path` (`mod.rs`, `path.rs`), the words (`text.rs`), the egui squares
+  (`draw.rs`), what the derive's code calls (`derive_support.rs`).
 - `cancel.rs` — the cancel flag with its waker; `send.rs` — `MaybeSend` and the boxed types, `Send` only off wasm32.
+
+`im_promise_derive/` — `#[derive(Statuses)]`, re-exported by the feature `derive`. `im_promise_compile_fail/` — trybuild
+cases of the structs it refuses; a crate of its own so that no dev-dependency makes a cycle.
 
 ## Commands
 
@@ -57,7 +62,8 @@ Before declaring a change done: `just lint` and `just test` pass.
 
 Every dependency comes from `[workspace.dependencies]` with `default-features = false`. No C is built.
 `wasm-bindgen-shared` (through `wasm-bindgen-futures`, the web backend's spawn) declares `links` without building C,
-so spirit_level's `no-sys-crates` allows it.
+so spirit_level's `no-sys-crates` allows it. It allows two more, which only the image snapshots bring (`egui_kittest`,
+a dev-dependency): `pkg-config` (`wayland-sys` under wgpu looks up a system library) and `rayon-core` (the image diff).
 
 ## Code conventions
 
@@ -70,7 +76,8 @@ so spirit_level's `no-sys-crates` allows it.
 
 Unit tests beside the code for pure logic (backoff, progress). Behaviour in one integration-test binary,
 `im_promise/tests/it/` with a module per area: calls, retry, follow, marks (logweaver's fake sink), the tokio
-backend, the egui wake. A bug fix starts with a test that fails without it.
+backend, the egui wake, the status walk and its squares. The image snapshots need a Vulkan driver (on CI mesa's
+software one); `UPDATE_SNAPSHOTS=1` writes them anew. A bug fix starts with a test that fails without it.
 
 ## Commits
 

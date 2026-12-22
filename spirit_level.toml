@@ -8,5 +8,5 @@ extends = "small"
 # expires = "2027-06-30"
 
 [lints.no-sys-crates]
-allow = ["wasm-bindgen-shared"]
-reason = "the web backend spawns on wasm-bindgen-futures; wasm-bindgen-shared declares `links` but builds no C (AGENTS.md, dependencies)"
+allow = ["pkg-config", "rayon-core", "wasm-bindgen-shared"]
+reason = "the web backend spawns on wasm-bindgen-futures; wasm-bindgen-shared declares `links` but builds no C; pkg-config and rayon-core come with egui_kittest's wgpu renderer and image diff, in the tests only (AGENTS.md, dependencies)"

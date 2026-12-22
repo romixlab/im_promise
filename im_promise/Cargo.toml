@@ -15,8 +15,10 @@ rust-version.workspace = true
 default = []
 # The tokio backend: `Runtime::tokio` runs calls on a tokio runtime's handle
 tokio = ["dep:tokio"]
-# `Wake::egui`: an answer asks egui for a frame of the viewport that made the call
+# `Wake::egui`: an answer asks egui for a frame of the viewport that made the call; `Statuses` draws its squares
 egui = ["dep:egui"]
+# `#[derive(Statuses)]`: the status of a struct's promises, from its fields
+derive = ["dep:im_promise_derive"]
 # A logweaver span per call, instants for retries, slow calls and blocking polls
 logweaver = ["dep:logweaver_marks"]
 # `Runtime::manual`: a runtime the test steps by hand, with its own clock
@@ -25,6 +27,7 @@ test-support = []
 [dependencies]
 egui = { workspace = true, optional = true }
 futures-core = { workspace = true }
+im_promise_derive = { workspace = true, optional = true }
 logweaver_marks = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true, features = ["rt", "time"] }
 web-time = { workspace = true }
@@ -34,8 +37,10 @@ gloo-timers = { workspace = true }
 wasm-bindgen-futures = { workspace = true }
 
 [dev-dependencies]
-egui = { workspace = true }
+egui = { workspace = true, features = ["default_fonts"] }
+egui_kittest = { workspace = true, features = ["snapshot", "wgpu"] }
 im_promise = { workspace = true, features = [
+  "derive",
   "egui",
   "logweaver",
   "test-support",

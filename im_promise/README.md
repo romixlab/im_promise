@@ -31,12 +31,35 @@ match self.temperature.state() {
 }
 ```
 
+## Status squares
+
+A small square per promise, coloured by its state (idle, waiting, done, failed), next to what it loads. The hover says
+the call's name, time, tries and progress, and an error with its sources.
+
+```rust,ignore
+#[derive(im_promise::Statuses)]
+struct Panel {
+    temperature: Promise<f32, Error>,
+    jobs: Vec<Promise<Job, Error>>,
+    #[status(skip)]
+    ping: Promise<(), Error>,
+    title: String,
+}
+
+self.temperature.status_ui(ui); // one square
+self.status_ui(ui);             // a square for each promise of the panel, in a row
+self.status_grid(ui);           // a line each: square, path (`jobs[2]`), state in words
+```
+
+An error type must be a `std::error::Error`; a promise with another one is left out with `#[status(skip)]`.
+
 ## Features
 
 | Feature | Adds |
 |---|---|
 | `tokio` | `Runtime::tokio` |
-| `egui` | `Wake::egui` |
+| `egui` | `Wake::egui`, the status squares |
+| `derive` | `#[derive(Statuses)]` |
 | `logweaver` | a span per call, retries, slow calls and blocking polls flagged |
 | `test-support` | `Runtime::manual`: tasks and the clock stepped by hand |
 

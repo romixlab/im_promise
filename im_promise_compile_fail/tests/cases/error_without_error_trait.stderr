@@ -1,0 +1,14 @@
+error[E0277]: the trait bound `String: std::error::Error` is not satisfied
+ --> tests/cases/error_without_error_trait.rs:5:11
+  |
+5 |     read: Promise<u32, String>,
+  |           ^^^^^^^^^^^^^^^^^^^^ the trait `std::error::Error` is not implemented for `String`
+  |
+help: the trait `Statuses` is conditionally implemented for `Promise<T, E>`
+ --> $WORKSPACE/im_promise/src/status/mod.rs
+  |
+  | impl<T, E: Error + 'static> Statuses for Promise<T, E> {
+  | ^^^^^^^^^^^-----^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |            |
+  |            unsatisfied requirement introduced here: `String: std::error::Error`
+  = note: required for `Promise<u32, String>` to implement `Statuses`

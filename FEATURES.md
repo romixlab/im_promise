@@ -26,6 +26,13 @@ Status: ✅ done, 🚧 in progress, 📋 planned, 🐛 bug.
   `poll_slow` (`im_promise/src/marks.rs`).
 - **PROM-8 frame wake** ✅ `Wake::egui`: an answer, a progress change or a followed item asks egui for a frame of the
   viewport that made the call; `Wake::from_fn` for other UIs (`im_promise/src/wake.rs`).
+- **PROM-9 status squares** ✅ `Statuses`: the path and status of each promise and follow in a value (handles, arrays,
+  `Vec`, `Option`, `Box`, maps in key order), `Status::details` in words. Feature `egui`: `status_ui` draws a square
+  each, coloured by state from egui's visuals, `status_grid` a line each; name, time, tries, progress and the error's
+  sources on hover; `StatusStyle` (`im_promise/src/status/`). The error type must be a `std::error::Error`.
+- **PROM-10 derive statuses** ✅ Feature `derive`: `#[derive(Statuses)]` walks a struct's promises, follows and nested
+  structs; `#[status(skip)]`, `#[status(rename = "...")]` (`im_promise_derive/`, refused structs in
+  `im_promise_compile_fail/`).
 
 ## Dropped and superseded
 

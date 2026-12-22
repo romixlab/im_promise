@@ -14,6 +14,7 @@ use crate::progress::{Progress, Report};
 use crate::runtime::Runtime;
 use crate::send::{Make, MaybeSend, boxed};
 use crate::spec::{Kind, Spec};
+use crate::status::Run;
 
 /// A call refused for room: its runtime already runs as many as its settings allow.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -153,6 +154,8 @@ pub struct Promise<T, E> {
     running: Option<Arc<Slot<T, E>>>,
     answer: Option<Result<T, Failure<E>>>,
     seen: bool,
+    /// The run that gave `answer`; `None` for an answer without a call.
+    ran: Option<Run>,
     origin: Option<Origin<T, E>>,
 }
 
@@ -214,6 +217,7 @@ where
             running: None,
             answer: None,
             seen: false,
+            ran: None,
             origin: Some(origin),
         };
         promise.run();
@@ -226,6 +230,7 @@ where
             return;
         };
         self.seen = false;
+        self.ran = None;
         let runtime = &origin.runtime;
         let ticket = match runtime.enter(origin.spec.name, origin.spec.kind) {
             Ok(ticket) => ticket,
@@ -282,6 +287,7 @@ impl<T, E> Promise<T, E> {
             running: None,
             answer: None,
             seen: false,
+            ran: None,
             origin: None,
         }
     }
@@ -310,9 +316,15 @@ impl<T, E> Promise<T, E> {
         if let Some(slot) = &self.running
             && let Some(answer) = slot.take()
         {
+            self.ran = Some(slot.run());
             self.answer = Some(answer);
             self.running = None;
         }
+    }
+
+    /// The run that gave the answer as of the last [`poll`](Self::poll).
+    pub(crate) fn last_run(&self) -> Option<Run> {
+        self.ran
     }
 
     /// Where the call is.
