@@ -33,6 +33,8 @@ Status: ✅ done, 🚧 in progress, 📋 planned, 🐛 bug.
 - **PROM-10 derive statuses** ✅ Feature `derive`: `#[derive(Statuses)]` walks a struct's promises, follows and nested
   structs; `#[status(skip)]`, `#[status(rename = "...")]` (`im_promise_derive/`, refused structs in
   `im_promise_compile_fail/`).
+- **PROM-11 handles are Send** ✅ `Promise` and `Follow` are `Send` on every target, so a widget that holds one is. On
+  wasm32 they keep what makes their calls in a `send_wrapper`: used on another thread it panics (`im_promise/src/send.rs`).
 
 ## Dropped and superseded
 

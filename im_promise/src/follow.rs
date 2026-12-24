@@ -13,7 +13,7 @@ use crate::Full;
 use crate::cancel::Cancel;
 use crate::marks::CallSpan;
 use crate::runtime::{Runtime, Ticket};
-use crate::send::{BoxStream, MaybeSend, Open};
+use crate::send::{BoxStream, MaybeSend, Open, held};
 use crate::spec::Kind;
 use crate::wake::Target;
 
@@ -77,7 +77,7 @@ impl<T: MaybeSend + 'static> Follow<T> {
         O: FnMut() -> S + MaybeSend + 'static,
         S: Stream<Item = T> + MaybeSend + 'static,
     {
-        let open: Open<T> = Box::new(move || -> BoxStream<T> { Box::pin(open()) });
+        let open: Open<T> = held(Box::new(move || -> BoxStream<T> { Box::pin(open()) }));
         let mut follow = Self {
             name,
             shared: Shared::new(runtime),

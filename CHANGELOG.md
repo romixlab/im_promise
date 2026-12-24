@@ -17,4 +17,5 @@ Every change a user of the crate would notice, newest first. The format follows
 - An answer asks egui for a frame of the viewport that made the call (PROM-8).
 - `Statuses`: a coloured square or a grid line per promise in egui, details on hover (PROM-9).
 - `#[derive(Statuses)]` shows every promise and follow of a struct at once (PROM-10).
+- `Promise` and `Follow` are `Send` on the web too; use on another thread panics there (PROM-11).
 - `Display` for `Report` and `FollowEnd`; `FollowEnd` is an `Error` (PROM-9).

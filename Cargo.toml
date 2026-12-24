@@ -72,6 +72,7 @@ web-time = { version = "1", default-features = false }
 gloo-timers = { version = "0.3", default-features = false, features = [
   "futures",
 ] }
+send_wrapper = { version = "0.6", default-features = false }
 wasm-bindgen-futures = { version = "0.4", default-features = false }
 
 [profile.dev]

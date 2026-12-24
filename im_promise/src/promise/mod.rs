@@ -12,7 +12,7 @@ use slot::Slot;
 use crate::marks::CallSpan;
 use crate::progress::{Progress, Report};
 use crate::runtime::Runtime;
-use crate::send::{Make, MaybeSend, boxed};
+use crate::send::{Make, MaybeSend, boxed, held};
 use crate::spec::{Kind, Spec};
 use crate::status::Run;
 
@@ -174,11 +174,11 @@ where
         F: Future<Output = Result<T, E>> + MaybeSend + 'static,
     {
         let mut future = Some(boxed(future));
-        let make: Make<T, E> = Box::new(move |_progress: &Progress| {
+        let make: Make<T, E> = held(Box::new(move |_progress: &Progress| {
             future
                 .take()
                 .expect("a spawned future is made once: retry refuses a spawned promise")
-        });
+        }));
         Self::start(Origin {
             runtime: runtime.clone(),
             spec: Spec::spawn(name),
@@ -202,7 +202,7 @@ where
         M: FnMut(&Progress) -> F + MaybeSend + 'static,
         F: Future<Output = Result<T, E>> + MaybeSend + 'static,
     {
-        let make: Make<T, E> = Box::new(move |progress: &Progress| boxed(make(progress)));
+        let make: Make<T, E> = held(Box::new(move |progress: &Progress| boxed(make(progress))));
         Self::start(Origin {
             runtime: runtime.clone(),
             spec,

@@ -55,8 +55,9 @@ Before declaring a change done: `just lint` and `just test` pass.
   backoff).
 - A test never uses real time: the manual runtime moves its clock by hand, tokio tests run on their own runtime and
   wait on a wake, not a sleep.
-- The web build (`wasm32-unknown-unknown`) has no threads and no `Send`: `MaybeSend` is `Send` natively and
-  nothing on wasm32. Code shared by both uses the aliases in `send.rs`.
+- The web build (`wasm32-unknown-unknown`) has no threads and its futures are not `Send`: `MaybeSend` is `Send`
+  natively and nothing on wasm32. `Promise` and `Follow` are `Send` on both (PROM-11). Code shared by both uses the
+  aliases in `send.rs`.
 
 ## Dependencies
 
