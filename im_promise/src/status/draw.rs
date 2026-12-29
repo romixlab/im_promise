@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use egui::epaint::Hsva;
-use egui::{Color32, Label, Response, Sense, TextStyle, Ui, Visuals, WidgetInfo, WidgetType};
+use egui::{Color32, Label, Response, Role, Sense, TextStyle, Ui, Visuals, WidgetInfo};
 
 use super::{Path, Phase, Status, Statuses};
 
@@ -101,7 +101,7 @@ pub(super) fn square(
             colors.of(&status.phase),
         );
     }
-    response.widget_info(|| WidgetInfo::labeled(WidgetType::Other, true, status.details(path)));
+    response.widget_info(|| WidgetInfo::labeled(Role::Unknown, true, status.details(path)));
     with_details(ui, response, path, status, style)
 }
 

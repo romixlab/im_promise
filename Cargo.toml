@@ -49,8 +49,8 @@ unnecessary_safety_doc = "warn"              # a # Safety section on a safe func
 im_promise = { path = "im_promise", default-features = false }
 im_promise_derive = { path = "im_promise_derive", version = "0.1.0", default-features = false }
 
-egui = { version = "0.36", default-features = false }
-egui_kittest = { version = "0.36", default-features = false }
+egui = { version = "0.38.1", default-features = false }
+egui_kittest = { version = "0.38.1", default-features = false }
 futures-core = { version = "0.3", default-features = false }
 logweaver_marks = { git = "https://github.com/romixlab/logweaver", default-features = false }
 proc-macro2 = { version = "1", default-features = false, features = [

@@ -19,3 +19,7 @@ Every change a user of the crate would notice, newest first. The format follows
 - `#[derive(Statuses)]` shows every promise and follow of a struct at once (PROM-10).
 - `Promise` and `Follow` are `Send` on the web too; use on another thread panics there (PROM-11).
 - `Display` for `Report` and `FollowEnd`; `FollowEnd` is an `Error` (PROM-9).
+
+### Changed
+
+- **Breaking:** egui 0.38.1 instead of 0.36; an app moves its own egui with it (PROM-8, PROM-9).
